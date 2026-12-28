@@ -46,11 +46,13 @@ service cloud.firestore {
         && validTransaction(request.resource.data)
         && request.resource.data.ownerUid == request.auth.uid;
       allow update: if isMember(familyId)
+        && resource.data.ownerUid == request.auth.uid
         && validTransaction(request.resource.data)
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.ownerName == resource.data.ownerName
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if isMember(familyId);
+      allow delete: if isMember(familyId)
+        && resource.data.ownerUid == request.auth.uid;
     }
 
     match /families/{familyId}/funds/{fundId} {
@@ -72,8 +74,10 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.date is string;
       allow update: if isMember(familyId)
-        && request.resource.data.ownerUid == resource.data.ownerUid;
-      allow delete: if isMember(familyId);
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && (resource.data.assignedTo == 'family' || resource.data.ownerUid == request.auth.uid);
+      allow delete: if isMember(familyId)
+        && (resource.data.assignedTo == 'family' || resource.data.ownerUid == request.auth.uid);
     }
 
     match /families/{familyId}/tasks/{taskId} {
