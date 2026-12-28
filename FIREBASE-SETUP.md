@@ -1,34 +1,51 @@
 # RuangKita — Firebase setup
 
-## Status
-GitHub Pages hosts the static website. Firestore and Firebase Authentication are separate Google services.
-The current `index.html` is the local prototype. It is not yet connected to Firebase. Do not use it for real family financial data until Firebase integration is completed and tested.
+Firebase project configured in the website:
+- Project ID: `ruangkita-11d03`
+- Family document ID: `ruangkita-keluarga`
 
-## 1. Create Firebase project
-1. Open https://console.firebase.google.com/
-2. Create a project named `RuangKita`.
-3. Add a Web App (</> icon) and copy its Firebase web configuration.
-4. Enable Authentication > Sign-in method > Email/Password.
-5. Create two accounts, one for Suami and one for Istri.
-6. Create Firestore Database in production mode.
+## Current app status
+The root `index.html` now uses Firebase Authentication and Cloud Firestore SDK 13.5.1. Login uses Email/Password, and the app listens to Firestore changes in real time. The website is not ready for real use until the Firebase steps below are completed and tested.
 
-## 2. Add family membership
-Use the two Firebase Authentication user UIDs (not email addresses) and create:
-- `families/ruangkita-keluarga/members/{UID_SUAMI}` with fields `displayName: "Suami"`, `role: "husband"`
-- `families/ruangkita-keluarga/members/{UID_ISTRI}` with fields `displayName: "Istri"`, `role: "wife"`
+## 1. Enable Authentication
+1. Open https://console.firebase.google.com/project/ruangkita-11d03
+2. Open Build > Authentication > Get started.
+3. Open Sign-in method and enable Email/Password.
+4. In Users, add two users manually: one for Suami and one for Istri. Set a strong unique password for each.
+5. Copy each user's UID from the Users list. Do not share passwords in chat.
 
-Only create membership documents for the two intended accounts. The Firestore rules deny client-side writes to membership records.
+## 2. Create Firestore
+1. Open Build > Firestore Database > Create database.
+2. Choose Production mode and a region close to Indonesia (for example asia-southeast2 Jakarta, if offered).
+3. Create the database.
 
-## 3. Deploy Firestore rules
-Publish the contents of `firestore.rules` in Firebase Console > Firestore Database > Rules.
-The rules let both members read family transactions, but only the transaction creator can update or delete their own transaction. Creator identity and creation timestamp are immutable.
+## 3. Register the two family members
+In Firestore Data, create this exact structure:
+- Collection: `families`
+  - Document: `ruangkita-keluarga`
+    - Collection: `members`
+      - Document ID: paste the Suami Authentication UID. Fields: `displayName` (string) = `Suami`; `role` (string) = `husband`.
+      - Document ID: paste the Istri Authentication UID. Fields: `displayName` (string) = `Istri`; `role` (string) = `wife`.
 
-## 4. Website configuration
-Copy the web app config into `firebase-config.js` using `firebase-config.example.js` as a template. Firebase web config is designed to be public; never put service-account JSON or private server credentials in this repository.
+The document IDs must exactly match the Authentication UIDs. Do not use email addresses as document IDs.
 
-## 5. GitHub Pages
-In the GitHub repository, open Settings > Pages > Deploy from a branch > main > /(root) > Save.
-The app URL will be https://febryansyaharbi-ctrl.github.io/Note-task/
+## 4. Publish Firestore rules
+1. Open Firestore Database > Rules.
+2. Copy all contents from this repository's `firestore.rules`.
+3. Paste them into the Rules editor and click Publish.
 
-## Important
-The current prototype still uses browser localStorage and a simulated profile picker. Firebase Authentication, Firestore reads/writes, live synchronization, and the final rules must be integrated and tested before real use. Do not enter actual family financial information yet.
+These rules let both family members read all family transactions, but only the creator can update or delete their own transaction. They also prevent client-side creation or modification of family membership documents.
+
+## 5. Publish website with GitHub Pages
+1. Open https://github.com/febryansyaharbi-ctrl/Note-task/settings/pages
+2. Under Build and deployment choose `Deploy from a branch`.
+3. Select branch `main` and folder `/(root)`, then Save.
+4. Wait for GitHub Pages to finish deploying. Website URL: https://febryansyaharbi-ctrl.github.io/Note-task/
+
+## Important security notes
+- The Firebase Web API key in `index.html` is a public client identifier, not a password. Do not add service-account JSON or private server credentials to this repository.
+- The app has no public self-registration form. Create the two accounts in Firebase Console and add their membership documents as described above.
+- Family membership documents are provisioned manually. Only the two intended UIDs should be members.
+- Transactions store `ownerUid`; the Firestore rules enforce creator-only edit/delete even if someone bypasses the UI.
+- Funds are shared family records; both members can update them. Transaction ownership restrictions do not apply to shared fund balances.
+- Real-time synchronization is provided by Firestore listeners.
