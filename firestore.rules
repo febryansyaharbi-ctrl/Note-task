@@ -29,6 +29,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /families/{familyId}/profiles/{uid} {
+      allow read: if isMember(familyId);
+      allow create, update: if isMember(familyId)
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 40;
+      allow delete: if false;
+    }
+
     match /families/{familyId}/transactions/{transactionId} {
       allow read: if isMember(familyId);
       allow create: if isMember(familyId)
