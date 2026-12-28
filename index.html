@@ -15,7 +15,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyAebuaIYZFjVKyJJmQutBecl1ng8Z6X5QI",authDomain:"ruangkita-11d03.firebaseapp.com",projectId:"ruangkita-11d03",storageBucket:"ruangkita-11d03.firebasestorage.app",messagingSenderId:"590064604106",appId:"1:590064604106:web:b5432327d6a38ebc59f533",measurementId:"G-VJML3X8TEL"};
-const FAMILY="ruangkita-keluarga",app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);\nawait setPersistence(auth,browserLocalPersistence);
+const FAMILY="ruangkita-keluarga",app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+await setPersistence(auth,browserLocalPersistence);
 let me=null,profile=null,transactions=[],tasks=[],funds={emergency:{target:0,balance:0},charity:{target:0,balance:0}},unsubs=[];
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2400)}
