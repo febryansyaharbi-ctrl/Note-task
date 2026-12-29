@@ -17,10 +17,15 @@ service cloud.firestore {
           'ownerUid', 'ownerName', 'type', 'amount', 'category', 'date',
           'method', 'party', 'note', 'createdAt', 'updatedAt'
         ])
-        && data.type in ['income', 'expense']
+        && data.type in ['income', 'expense', 'fund_add', 'fund_withdraw']
         && data.amount is number
         && data.amount > 0
-        && data.date is string;
+        && data.date is string
+        && (data.type in ['income', 'expense']
+          || (data.fundKey is string
+            && data.fundKey in ['emergency', 'charity', 'savings']))
+        && (!('fundKey' in data)
+          || data.fundKey in ['emergency', 'charity', 'savings']);
     }
 
     match /families/{familyId}/members/{uid} {
