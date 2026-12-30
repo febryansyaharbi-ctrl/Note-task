@@ -14,7 +14,7 @@ service cloud.firestore {
           'method', 'party', 'note', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'ownerUid', 'ownerName', 'type', 'amount', 'category', 'date',
+          'ownerUid', 'ownerName', 'type', 'fundKey', 'amount', 'category', 'date',
           'method', 'party', 'note', 'createdAt', 'updatedAt'
         ])
         && data.type in ['income', 'expense', 'fund_add', 'fund_withdraw']
@@ -22,10 +22,9 @@ service cloud.firestore {
         && data.amount > 0
         && data.date is string
         && (data.type in ['income', 'expense']
-          || (data.fundKey is string
-            && data.fundKey in ['emergency', 'charity', 'savings']))
-        && (!('fundKey' in data)
-          || data.fundKey in ['emergency', 'charity', 'savings']);
+          ? !('fundKey' in data)
+          : data.fundKey is string
+            && data.fundKey in ['emergency', 'charity', 'savings']);
     }
 
     match /families/{familyId}/members/{uid} {
